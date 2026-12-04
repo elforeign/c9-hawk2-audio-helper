@@ -87,6 +87,22 @@ never bypass these checks to force a restore.
 
 ## Prepare without applying
 
+On a second C9, start with the checkout's read-only compatibility check. Run
+it over an existing authenticated SSH connection from the copied source folder.
+
+```sh
+/usr/bin/python -B check-compatibility.py
+```
+
+The check reads the firmware fingerprints, HAWK2 declaration, input EDIDs and
+protected settings. Its JSON contains pass/fail fields and a result code. A
+`candidate-for-review` result means the owner can report the result for a
+second-device review. It performs no installation or EDID writes. An existing
+installation or legacy monitor requires review before preparation. Share the
+JSON result and TV model, firmware, source and receiver models. Keep raw EDIDs,
+calibration data, logs and network details private. See the
+[hardware test record](docs/TESTING.md#second-tv-intake) for the validation order.
+
 Use root SSH with a second authenticated session available. Keep a separate,
 verified calibration backup: this helper records preservation hashes and
 white-balance values, **not calibration/LUT files or EEPROM**. Calibration and

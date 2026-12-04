@@ -60,6 +60,24 @@ generated 48 kHz DTS-core sample at encoder rate 1,509,750 bps. A 1,536,000 bps
 sample was silent; AAC control played as Dolby Digital 2.0. Native DTS-HD,
 DTS:X and exact framing-failure cause remain unqualified. See NATIVE-DTS.md.
 The normal HDMI 1 PCM 5.1 picture and sound were owner-confirmed after cleanup.
+
+## Second TV intake
+
+The currently qualified setup is one OLED65C9PUA with firmware 05.50.00, a
+Panasonic DP-UB820 and a Sonos Arc. Begin with the read-only compatibility
+check from the source folder. Send its JSON result together with the model,
+firmware, source, and receiver models. If the readings match and a trial is
+agreed, proceed in this order.
+
+1. Play one DTS-HD 5.1 title and one known Dolby Atmos title with the player
+   connected directly. Record the player’s HDMI output and the receiver’s
+   reported format alongside audible sound.
+2. Prepare a private rollback record using that TV’s own data. Run a single
+   HDMI 1 trial with recovery available. Check both tracks and confirm that the
+   previous HDMI state and protected settings match afterward.
+3. Qualify disable/restore and normal startup before enabling automatic
+   reapplication. Keep HDMI 2 available for the receiver. Add HDMI 3 or 4 only
+   if a source on that input benefits from the profile.
 Do not replace a working service while away from the TV.
 
 1. Preserve the existing working HDMI 1 implementation, original EDID and

@@ -7,6 +7,7 @@ import hashlib
 import io
 import os
 import pathlib
+import runpy
 import signal
 import subprocess
 import sys
@@ -63,6 +64,32 @@ def backup():
         edid.build_candidate(original(1))
     ).hexdigest()
     return profiles.normalize_backup(data)
+
+
+class CompatibilityTest(unittest.TestCase):
+    def setUp(self):
+        script = pathlib.Path(__file__).resolve().parents[1] / "check-compatibility.py"
+        self.check = runpy.run_path(str(script))["check"]
+
+    def test_unsupported_firmware_stops_before_tv_services(self):
+        with mock.patch.object(state, "verify_firmware", side_effect=ValueError), mock.patch.object(state, "luna") as luna:
+            result = self.check()
+        luna.assert_not_called()
+        self.assertEqual(result["result"], "unsupported-firmware-or-environment")
+
+    def test_matching_candidate_reports_no_private_values(self):
+        data = backup()
+        replies = [{"configs": {"tv.model.hdmiSwitchType": "HAWK2", "tv.model.edidType": "TrueHD"}}, {"state": "Active"}]
+        with mock.patch.object(state, "verify_firmware"), mock.patch.object(state, "luna", side_effect=replies), \
+                mock.patch.object(state, "read_edids", return_value=data["edids"]), \
+                mock.patch.object(state, "preserved", return_value=data["preservation"]), \
+                mock.patch.object(os.path, "exists", return_value=False), mock.patch.object(os.path, "lexists", return_value=False):
+            result = self.check()
+        self.assertEqual(result["result"], "candidate-for-review")
+        self.assertTrue(result["stable_edids"])
+        self.assertTrue(result["stable_protected_settings"])
+        self.assertTrue(all(isinstance(value, bool) for key, value in result.items() if key != "result"))
+
 
 
 class PowerLoss(BaseException):
